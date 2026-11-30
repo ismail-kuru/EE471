@@ -1,5 +1,6 @@
 import 'package:english_words/english_words.dart';
 import 'package:flutter/material.dart';
+import 'package:native_glass_navbar/native_glass_navbar.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -65,42 +66,46 @@ class _MyHomePageState extends State<MyHomePage> {
         throw UnimplementedError('no widget for $selectedIndex');
     }
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return Scaffold(
-          body: Row(
-            children: [
-              SafeArea(
-                child: NavigationRail(
-                  extended: constraints.maxWidth >= 600,
-                  destinations: [
-                    NavigationRailDestination(
-                      icon: Icon(Icons.home),
-                      label: Text('Home'),
-                    ),
-                    NavigationRailDestination(
-                      icon: Icon(Icons.favorite),
-                      label: Text('Favorites'),
-                    ),
-                  ],
-                  selectedIndex: selectedIndex,
-                  onDestinationSelected: (value) {
-                    setState(() {
-                      selectedIndex = value;
-                    });
-                  },
-                ),
-              ),
-              Expanded(
-                child: Container(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  child: page,
-                ),
-              ),
-            ],
+    void selectPage(int index) {
+      setState(() {
+        selectedIndex = index;
+      });
+    }
+
+    return Scaffold(
+      // The page continues under the glass tab bar, so the glass has something to blur.
+      extendBody: true,
+      body: Container(
+        color: Theme.of(context).colorScheme.primaryContainer,
+        child: SafeArea(bottom: false, child: page),
+      ),
+      // iOS's own Liquid Glass tab bar (a native UITabBar shown inside Flutter).
+      bottomNavigationBar: NativeGlassNavBar(
+        currentIndex: selectedIndex,
+        onTap: selectPage,
+        tintColor: Theme.of(context).colorScheme.primary,
+        tabs: const [
+          NativeGlassNavBarItem(
+            label: 'Home',
+            symbol: 'house',
+            selectedSymbol: 'house.fill',
           ),
-        );
-      },
+          NativeGlassNavBarItem(
+            label: 'Favorites',
+            symbol: 'heart',
+            selectedSymbol: 'heart.fill',
+          ),
+        ],
+        // On Android, the web and older iOS versions: Flutter's Material navigation bar.
+        fallback: NavigationBar(
+          selectedIndex: selectedIndex,
+          onDestinationSelected: selectPage,
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+            NavigationDestination(icon: Icon(Icons.favorite), label: 'Favorites'),
+          ],
+        ),
+      ),
     );
   }
 }
