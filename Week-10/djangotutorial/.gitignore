@@ -1,0 +1,2 @@
+# The local database holds test data and the admin password hash
+db.sqlite3
